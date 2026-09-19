@@ -312,6 +312,19 @@ ENVS_CONFIG = {
         },
     ],
     # ******* NEW *******
+    # 100: FindImposterColor3-VLA-v0 has no upstream oracle config; hypers copied from
+    # RememberColor3-VLA-v0 (same Object-memory family, same 25-step horizon). Ours, inferred.
+    100: [
+        "FindImposterColor3-VLA-v0",
+        0.95,
+        {
+            "exp_name": "ppo-mlp-state-dense-find-imposter-color-3-vla-v0",
+            "num_steps": 25,
+            "num_eval_steps": 25,
+            "gae_lambda": 0.9,
+            "gamma": 0.8,
+        },
+    ],
     32: [
         "RememberColor3-VLA-v0",
         0.95,
@@ -1346,6 +1359,19 @@ if __name__ == "__main__":
 
     # ******* NEW *******
     elif args.env_id in ["RememberColor3-VLA-v0", "RememberColor5-VLA-v0", "RememberColor9-VLA-v0"]:
+        wrappers_list = [
+            (CurriculumPhaseNoopActionWrapper, {}),
+            (RememberColorInfoWrapper, {}),
+            (RenderStepInfoWrapper, {}),
+            (RenderRewardInfoWrapper, {}),
+            (DebugRewardWrapper, {}),
+        ]
+        oracle_info = None
+        task_cue_info = None
+    # Ours, inferred: FindImposter shares the RememberColor info wrapper in the collector
+    # (COLOR_MEMORY_ENVS), so the oracle gets the same cue plumbing. If the cue semantics
+    # differ, PPO simply never hits the 0.95 gate and no checkpoint is produced -- safe.
+    elif args.env_id in ["FindImposterColor3-VLA-v0", "FindImposterColor5-VLA-v0", "FindImposterColor9-VLA-v0"]:
         wrappers_list = [
             (CurriculumPhaseNoopActionWrapper, {}),
             (RememberColorInfoWrapper, {}),
